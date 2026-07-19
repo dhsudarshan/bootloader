@@ -1,9 +1,14 @@
 [org 0x7c00] ; tell assembler where code is loaded in RAM
 bits 16
 _start:
+cli ; clear interrupts while clearing segment registers
 xor ax, ax
 mov ds, ax
+mov es, ax
+mov ss, ax
 
+mov sp, 0x7c00
+sti ; set interrupts
 mov si, mystring;
 mov ah, 0x00; set video mode
 mov al, 0x03; 80x25 text mode, 16 colors

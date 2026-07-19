@@ -8,3 +8,8 @@ $(BUILD_DIR)/floppy_img.img:$(BUILD_DIR)/boot.bin
 
 $(BUILD_DIR)/boot.bin:$(SRC_DIR)/bootloader.asm
 	$(ASM) -f bin $(SRC_DIR)/bootloader.asm -o $(BUILD_DIR)/boot.bin
+
+debug:
+	qemu -s -S -fda floppy_img.img 
+	gdb	
+	
