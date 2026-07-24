@@ -2,3 +2,5 @@ devlogs/
 docs/
 testcompile.bin
 boot.bin
+make.ps1
+Build/

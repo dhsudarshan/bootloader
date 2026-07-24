@@ -6,27 +6,64 @@ xor ax, ax
 mov ds, ax
 mov es, ax
 mov ss, ax
-
 mov sp, 0x7c00
-sti ; set interrupts
-mov si, mystring;
-mov ah, 0x00; set video mode
-mov al, 0x03; 80x25 text mode, 16 colors
-int 0x10 ; video service interrupt
-mov bh, 0x00;
-mov ah, 0x0e; teletype function
-cld ; clear DF to ensure si moves forward
-_printloop:
-lodsb ; mov current byte from address read by si to al, increments si by 1
-cmp al, 0
-je halt
-int 0x10 ; video service interrupt
-jmp _printloop
 
-halt:
-jmp $ ; infinite loop so data portion below wont be executed
+mov ax, 0x2401
+int 0x15 ; enable a20 gate
 
-mystring db "Hello World",0 ; null terminator 0
+lgdt [_gdt_descriptor]
+
+
+mov eax, cr0
+or eax, 1
+mov cr0, eax
+
+
+jmp 0x08:init_pm
+
+[bits 32]
+init_pm:
+mov ax, 0x10
+mov ds, ax
+mov es, ax
+mov fs, ax
+mov gs, ax
+mov ss, ax
+mov esp, 0x90000
+
+
+halt_pm:
+hlt
+jmp halt_pm
+
+
+
+_gdt_start:
+; 8 bytes null descriptor
+dd 0x0
+dd 0x0
+
+; code segment descriptor 
+dw 0xffff   ; limit
+dw 0x0  ; base
+db 0x0  ; base
+db 0x9a  ; access bytes
+db 0xcf ; flags(4 high bits) and limit (low 4 bits)
+db 0x0  ; base
+
+; data segment descriptor
+dw 0xffff   ; limit
+dw 0x0  ; base
+db 0x0  ; base
+db 0x92    ; access bytes
+db 0xcf     ; flags and limit
+db 0x0  ;base
+_gdt_end
+
+_gdt_descriptor:
+dw _gdt_end - _gdt_start - 1
+dd _gdt_start
+
 times 510-($-$$) db 0
 dw 0xaa55
 
